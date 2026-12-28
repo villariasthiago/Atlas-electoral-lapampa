@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🗳️ Atlas Electoral de La Pampa
+# 🗳️ Atlas de La Pampa
 
-### 40 años de elecciones pampeanas, en un solo lugar
+### Elecciones, cargos y patrimonio declarado, en un solo lugar
 
 <br>
 
@@ -12,14 +12,14 @@
 
 <br><br>
 
-**👆 Hacé click y explorá los resultados, sin instalar nada 👆**
+**👆 Hacé click y explorá los datos, sin instalar nada 👆**
 
 <br>
 
 ![Elecciones](https://img.shields.io/badge/elecciones-11-7c3aed?style=flat-square)
 ![Años](https://img.shields.io/badge/a%C3%B1os-1983%E2%80%932023-2563eb?style=flat-square)
 ![Municipios](https://img.shields.io/badge/municipios-80-16a34a?style=flat-square)
-![Fuente](https://img.shields.io/badge/fuente-Tribunal%20Electoral-f59e0b?style=flat-square)
+![Fuente](https://img.shields.io/badge/fuentes-Tribunal%20Electoral%20y%20Bolet%C3%ADn%20Oficial-f59e0b?style=flat-square)
 ![Hecho con](https://img.shields.io/badge/hecho%20con-HTML%20%2B%20React-ec4899?style=flat-square)
 
 </div>
@@ -28,29 +28,37 @@
 
 ## ✨ ¿Qué es?
 
-Un atlas interactivo con los **escrutinios definitivos de La Pampa de 1983 a 2023**: once elecciones, 80 municipios y comisiones de fomento, y todas las categorías (gobernador, diputados provinciales, intendentes, concejales y jueces de paz).
+Un atlas interactivo de La Pampa que reúne:
 
-Es un **proyecto creado por mí, Thiago Villarías**, para poder ver de un vistazo cómo cambió el mapa político de la provincia y para jugar con escenarios a futuro.
+- los **escrutinios definitivos de 1983 a 2023**: once elecciones y 80 localidades, con gobernador, diputados provinciales, intendentes, concejales y jueces de paz;
+- los **cargos del Estado provincial de 2000 a 2026**, reconstruidos con el Boletín Oficial;
+- el **patrimonio declarado** para el período 2025.
+
+Es un **proyecto creado por mí, Thiago Villarías**, para ver de un vistazo cómo cambió el mapa político de la provincia, quién ocupó cada cargo y con qué votos.
 
 ## 🧭 Qué podés hacer
 
 | | |
 |---|---|
-| 📈 **Evolución** | La tendencia de Peronismo, Oposición, Comunidad Organizada y otras fuerzas desde 1983, para toda la provincia o para un municipio. |
-| 🗓️ **Elecciones** | Elegí un año y mirá resultados por categoría, bancas, corte de boleta y el detalle de cada municipio, con los nombres originales de partidos y candidatos. |
-| 🔥 **Mapa de calor** | Quién ganó cada municipio en cada elección, y con cuánto margen. |
-| 🧑‍💼 **Trayectorias** | Quiénes más años asumieron cargos y qué cargo ocuparon en cada elección. Se puede buscar por nombre. |
-| 🎛️ **Simulador 2027** | Armá frentes arrastrando los partidos, repartí los porcentajes y mirá cómo quedarían las 30 bancas con el sistema D'Hondt. |
+| 🗳️ **Elecciones** | Evolución desde 1983, resultados por año y cargo, ganadores por localidad y simulador 2027. Cada lista figura con el nombre que tuvo en su momento. |
+| 🌳 **Organigrama** | Un árbol por gestión para ver quién ocupa cada cargo y desde cuándo. |
+| 🧑‍💼 **Trayectorias** | Quiénes suman más años en cargos ganados por voto o designados, separados por poder, con una ficha por persona. |
+| 📄 **Patrimonio** | Declaraciones juradas del período 2025, por organismo y cargo. |
+
+Tiene modo claro y oscuro.
 
 ## 🎨 Cómo se leen los datos
 
-- Las agrupaciones se **unifican en bloques** para poder comparar entre años: Oficialismo / Peronismo, Oposición Principal, Comunidad Organizada y Otras terceras fuerzas. En las tablas se conservan los **nombres originales**.
-- Los resultados salen **solo de las actas del Tribunal Electoral de La Pampa**; no se usaron otras fuentes.
-- Las actas de 1983 a 2003 son manuscritas y se transcribieron a mano, así que puede haber cifras o apellidos de lectura dudosa. Todas las salvedades están en el pie de la página.
+- **Por qué los cargos empiezan en 2000:** el Boletín Oficial está en línea desde junio de ese año, y las declaraciones juradas se publican desde el período 2003. De los años anteriores no se encontraron documentos en línea sobre ministros ni segundas líneas.
+- Los años en cargos del Estado son un **mínimo**: solo cuentan los que tienen respaldo en una fuente.
+- Si un cargo ganado por voto también figura en una declaración jurada, se muestra **una sola vez**, con el dato del acta.
+- Las actas de 1983 a 2003 son manuscritas y se transcribieron a mano, así que puede haber cifras o apellidos de lectura dudosa.
+- El patrimonio es el que declaró cada persona, sin auditar.
+- Cada sección tiene un botón **Fuentes y lectura** con el detalle.
 
 ## 🛠️ Cómo está hecho
 
-Una sola página (`index.html`) con React, Recharts y Tailwind cargados por CDN. Todos los datos van embebidos en el archivo, así que funciona sin servidor.
+Una sola página (`index.html`) hecha con React, con los datos y la tipografía incluidos en el archivo. Funciona sin servidor. El código fuente está en la carpeta `fuente`, y `fuente/build.py` lo compila.
 
 ## 👋 Más proyectos
 
