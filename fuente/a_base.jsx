@@ -54,6 +54,10 @@ const TIPOS=[
 const TNOM=new Map(TIPOS.filter((t)=>t[1]).map((t)=>[t[0],t[1]]).concat([['otr','Otros cargos']]));
 const TCACHE=new Map();
 const tipoDe=(r)=>{const p=FAMP[r[2]],k=r[0]+p;if(!TCACHE.has(k)){const s=nk(ANT.C[r[0]]).replace(/^(a c|a cargo)( de)?( la)? /,''),t=TIPOS.find((t)=>(!t[3]||t[3]===p)&&t[2].test(s));TCACHE.set(k,t?t[0]:'otr')}return TCACHE.get(k)};
+/* en funciones según el último registro: figura en la última portada, o su último registro es del año pasado o de este y no hay fecha de cese cumplida */
+const ULT_Y=CORTE_Y-1;
+const enFun=(r)=>{const f=String(r[6]);return f==='act'||/^u\d{4}/.test(f)&&+f.slice(1,5)>=ULT_Y||/^\d{4}-\d{2}-\d{2}$/.test(f)&&f>ANT.corte};
+const ultReg=(r)=>r[6]==='act'?'en funciones al '+afecha(ANT.corte):/^u/.test(r[6])?'último registro: '+r[6].slice(1):'hasta el '+afecha(r[6]);
 /* inicial del apellido; la Ñ va aparte */
 /* «Apellido, Nombre»: ordena primero por apellido completo y después por nombre */
 const COLA=new Intl.Collator('es');const NPART=new Map();const partes=(n)=>{if(!NPART.has(n)){const i=n.indexOf(',');NPART.set(n,i<0?[n,'']:[n.slice(0,i),n.slice(i+1).trim()])}return NPART.get(n)};
