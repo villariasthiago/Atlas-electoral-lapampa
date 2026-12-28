@@ -58,6 +58,11 @@ const tipoDe=(r)=>{const p=FAMP[r[2]],k=r[0]+p;if(!TCACHE.has(k)){const s=nk(ANT
 const ULT_Y=CORTE_Y-1;
 const enFun=(r)=>{const f=String(r[6]);return f==='act'||/^u\d{4}/.test(f)&&+f.slice(1,5)>=ULT_Y||/^\d{4}-\d{2}-\d{2}$/.test(f)&&f>ANT.corte};
 const ultReg=(r)=>r[6]==='act'?'en funciones al '+afecha(ANT.corte):/^u/.test(r[6])?'último registro: '+r[6].slice(1):'hasta el '+afecha(r[6]);
+/* período de un cargo; une los registros seguidos del mismo cargo */
+const finY=(r)=>r[6]==='act'?9999:yOf(r[6])||0;
+function periodo(h,u){let i=u;const c=nk(ANT.C[u[0]]);h.bo.filter((r)=>r!==u&&nk(ANT.C[r[0]])===c&&yOf(r[5])).sort((a,b)=>yOf(b[5])-yOf(a[5])).forEach((r)=>{if(yOf(i[5])&&yOf(r[5])<yOf(i[5])&&finY(r)>=yOf(i[5])-1)i=r});
+ const a=yOf(i[5]),b=u[6]==='act'?'actualidad':yOf(u[6]);if(!a)return b?'hasta '+b:'';const t=/antes/.test(i[5])?a+' o antes':String(a);return b===a?t:t+' – '+b}
+const rangos=(a)=>{const o=[];a.forEach((y)=>{const l=o[o.length-1];if(l&&l[1]===y-1)l[1]=y;else o.push([y,y])});return o.map(([x,y])=>x===y?x:x+'-'+y).join('; ')};
 /* inicial del apellido; la Ñ va aparte */
 /* «Apellido, Nombre»: ordena primero por apellido completo y después por nombre */
 const COLA=new Intl.Collator('es');const NPART=new Map();const partes=(n)=>{if(!NPART.has(n)){const i=n.indexOf(',');NPART.set(n,i<0?[n,'']:[n.slice(0,i),n.slice(i+1).trim()])}return NPART.get(n)};
@@ -70,6 +75,9 @@ const H=[],H_PE=new Map(),H_AN=[],H_PA=new Map();
  const mk=(an,pe,pa,how)=>{const h={id:H.length,an,pe,pa,how,el:[],bo:[]};
   if(pe>=0)h.el=(APPEAR.get(pe)||[]).slice().sort((a,b)=>a.y-b.y||CODE_ORDER[a.code]-CODE_ORDER[b.code]);
   if(an>=0){const mg=MRG.get(an);h.bo=ANT.P[an][3].filter((_,k)=>!(mg&&mg.has(k)));h.mg=ANT.P[an][3].filter((_,k)=>mg&&mg.has(k));const pa_=new Set(LNK.P.filter((x)=>x[0]===an).map((x)=>x[1]));h.par=new Set(ANT.P[an][3].filter((_,k)=>pa_.has(k)));h.q=LNK.Q[an];h.t=h.q.t}
+  /* años en cargos públicos: unión de los años con respaldo del Boletín y los mandatos por voto; un año nunca cuenta dos veces.
+     El mandato empieza en diciembre: quien ganó en 2019 cuenta 2020 a 2023, igual que el criterio usado para el Boletín */
+  const ya=new Set();h.bo.forEach((r)=>{for(let k=0;k<31;k++)if(r[11]>>k&1)ya.add(2000+k)});h.el.forEach((e)=>{if(e.code!=='S')for(let k=1;k<5;k++)if(e.y+k<=CORTE_Y)ya.add(e.y+k)});h.ya=[...ya].sort((a,b)=>a-b);h.tot=ya.size;
   h.n=pe>=0?PEOPLE[pe][0]:an>=0?ANT.P[an][0]:PROWS[pa].n;
   h.pw=new Set([...h.el.map((e)=>CODEP[e.code]),...h.bo.map((b)=>FAMP[b[2]])]);if(pa>=0){const d=PROWS[pa].pd;h.pw.add(d)}
   h.k=nk([h.n,an>=0?ANT.P[an][0]:'',pe>=0?(PEOPLE[pe][2]||[]).join(' ')+' '+(PEOPLE[pe][1]||''):''].join(' '));
