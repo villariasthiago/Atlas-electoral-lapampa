@@ -24,6 +24,42 @@ const ANT=jd('antiguedad-data'),ORG=jd('organigrama-data'),LNK=jd('vinculos-data
 const FAMP=ANT.F.map((f)=>f==='Poder Judicial'?'jud':f==='Cámara de Diputados'?'leg':f==='Comisiones de Fomento'?'mun':/^(Fiscalía|Tribunal de Cuentas|Defensoría)/.test(f)?'con':f==='Sin dato'?'sd':'ejec');
 const yOf=(s)=>{const m=String(s).match(/(\d{4})/);return m?+m[1]:null};
 const CORTE_Y=+ANT.corte.slice(0,4);
+/* años con respaldo de cada cargo: un bit por año desde 2000 */
+ANT.P.forEach((p,i)=>p[3].forEach((r,k)=>{r[11]=LNK.Y[i][k]}));
+const nbits=(b)=>{let n=0;while(b){b&=b-1;n++}return n};
+/* tipo de cargo: agrupación propia del Atlas a partir del nombre que trae la fuente. Vale la primera regla que coincide */
+const TIPOS=[
+['dip','Diputado/a',/^diputad/,'leg'],['vic','Vicegobernador/a',/^vice ?gob/],['gob','Gobernador/a',/^gobernador/],
+['ase','Asesor/a',/^asesor(?!.*(menores|ninas))/],
+['sdi','Secretario/a de diputado/a',/^sec\w* .*(dip)/,'leg'],['sbl','Secretario/a de bloque',/^sec.*bloque/,'leg'],
+['aux','Auxiliar',/^auxiliar/,'leg'],
+['paz','Juez/a de paz',/juez\w*( a)? de paz/],['stj','Superior Tribunal de Justicia',/^ministr|^president\w* superior/,'jud'],
+['jue','Juez/a',/^(sustitut\w* para ocupar el cargo de |titular de )?jue(z|za)\b/,'jud'],
+['fis','Fiscal o procurador/a',/^(sustitut\w* para ocupar el cargo de )?(agente )?(fiscal|procurador)|^titular en (la )?fiscal/],
+['def','Defensor/a o asesor/a de menores',/^((sustitut\w* )?para ocupar el cargo de )?(def\w*nsor|asesor.* (menores|ninas))|^titular en la defensor/],
+['pse','Prosecretario/a',/^prosec/],['jsd','Judicial sin cargo informado',/^integrante del poder judicial/],
+['min','Ministro/a',/^ministr/],['spr','Secretario/a privado/a',/^s\w*ec\w* ?(a )?priv|^secret\w* .*\bprivad/],
+['ste','Secretario/a tesorero/a',/^sec\w* (a )?tesorer/],['sub','Subsecretario/a',/^sub ?sec/],['sec','Secretario/a',/^sec(?!cion)/],
+['cfo','Presidente/a de comisión de fomento',/^pres\w*( a)?( de)? ?(la )?(com\w* ?(de|fom)|c f\b|comuna)/],['cfo','',/^president/,'mun'],
+['pol','Policía: jefaturas y comisarías',/^(sub ?)?comisari|^(sub ?)?jef\w* (de )?(policia|comisaria)/],
+['hos','Dirección de hospital, centro de salud o escuela',/^(medic\w* |sub ?)?dir\w*( a)?( \w+)?( de)? (hospital|centros?( de)? salud|esc\b|escuela|establecimiento|estab\w*|est asist\w*|e a\b)|^dir\w* asociad\w* hosp|^medic\w* director/],
+['drt','Directorio, vocalía o sindicatura',/\bvocal\b|^(vocal|miembro|sindic|vice ?pres|president)|^director\w*( a)? (titular|suplente)/],
+['dge','Dirección o subdirección general',/^(sub ?)?dir\w*( a)? (gral|general)/],['dir','Dirección o subdirección',/^(sub ?)?dir/],
+['ger','Gerencia o subgerencia',/^(sub ?)?geren/],['coo','Coordinación',/^coord?\b|^coordin/],['del','Delegación',/^(sub ?)?deleg/],
+['cof','Contador/a fiscal',/^cont\w* fiscal/],['aud','Auditoría',/^(medic\w*( a)? |profesional )?audit/],['esc','Escribanía o registro notarial',/^(escriban|titular de registro)/],
+['obr','Inspección y conducción de obras',/^(insp|sobre?estante|conductor|supervisor|capataz)/],
+['jef','Jefatura o departamento',/^(\d\S* )?(sub ?)?(jef|dpto|depto|departamento|dto\b)/],
+['adm','Administración y manejo de fondos',/^(sub ?|su)?habilitad|^(co ?firmante|adm|respon|resp\b|cajer|recep|recau|(sub ?)?tesorer|emplead|encar?g|enc |habilitacion|manejo|expendio|auxiliar|categoria|venta|vendedor|operador|despacho)/],
+['tec','Personal técnico, profesional o de salud',/^(medic|enferm|laborat?orist|laborista|ayudante|ingenier|arquitect|tecnic|topograf|quimic|proyectista|calculista|profesional|contador)/]];
+const TNOM=new Map(TIPOS.filter((t)=>t[1]).map((t)=>[t[0],t[1]]).concat([['otr','Otros cargos']]));
+const TCACHE=new Map();
+const tipoDe=(r)=>{const p=FAMP[r[2]],k=r[0]+p;if(!TCACHE.has(k)){const s=nk(ANT.C[r[0]]).replace(/^(a c|a cargo)( de)?( la)? /,''),t=TIPOS.find((t)=>(!t[3]||t[3]===p)&&t[2].test(s));TCACHE.set(k,t?t[0]:'otr')}return TCACHE.get(k)};
+/* inicial del apellido; la Ñ va aparte */
+/* «Apellido, Nombre»: ordena primero por apellido completo y después por nombre */
+const COLA=new Intl.Collator('es');const NPART=new Map();const partes=(n)=>{if(!NPART.has(n)){const i=n.indexOf(',');NPART.set(n,i<0?[n,'']:[n.slice(0,i),n.slice(i+1).trim()])}return NPART.get(n)};
+const cmpNom=(a,b)=>{const x=partes(a),y=partes(b);return COLA.compare(x[0],y[0])||COLA.compare(x[1],y[1])};
+const ABC=[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
+const inicial=(h)=>/^ñ/i.test(h.n)?'Ñ':(nk(h.n)[0]||'').toUpperCase();
 const MRG=new Map();LNK.M.forEach(([i,k])=>{if(!MRG.has(i))MRG.set(i,new Set());MRG.get(i).add(k)});
 const H=[],H_PE=new Map(),H_AN=[],H_PA=new Map();
 (()=>{const l=new Map(LNK.L.map((x)=>[x[0],x])),r=new Map(LNK.R.map((x)=>[x[1],x[0]]));

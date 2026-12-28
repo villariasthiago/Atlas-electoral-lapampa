@@ -42,7 +42,7 @@ Es un **proyecto creado por mí, Thiago Villarías**, para ver de un vistazo có
 |---|---|
 | 🗳️ **Elecciones** | Evolución desde 1983, resultados por año y cargo, ganadores por localidad y simulador 2027. Cada lista figura con el nombre que tuvo en su momento. |
 | 🌳 **Organigrama** | Un árbol por gestión para ver quién ocupa cada cargo y desde cuándo. |
-| 🧑‍💼 **Trayectorias** | Quiénes suman más años en cargos ganados por voto o designados, separados por poder, con una ficha por persona. |
+| 🧑‍💼 **Trayectorias** | Quiénes suman más años en cargos ganados por voto o designados, separados por poder, con una ficha por persona. Se puede buscar por apellido, tipo de cargo, lugar u organismo e inicial, y ordenar en los dos sentidos. |
 | 📄 **Patrimonio** | Declaraciones juradas del período 2025, por organismo y cargo. |
 
 Tiene modo claro y oscuro.
