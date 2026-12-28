@@ -32,7 +32,6 @@ const DATA=jd('atlas-data');
   const fmt = (n) => n == null || !isFinite(n) ? "\u2014" : Math.round(n).toLocaleString("es-AR");
   const pc = (n, d = 1) => n == null || !isFinite(n) ? "\u2014" : n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
   const sgn = (n, d = 1, unit = " pp") => n == null || !isFinite(n) ? "\u2014" : (n > 0 ? "+" : n < 0 ? "\u2212" : "\xB1") + Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) + unit;
-  const fmtDni = (d) => d ? String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
   function catLabel(ck, tipo) {
     if (tipo === "CF") {
       if (ck === "i") return "Presidente de Comisi\xF3n de Fomento";
@@ -84,6 +83,10 @@ const DATA=jd('atlas-data');
     if (!ly) return { pad: null, vot: null, name: LOCS[li].n, tipo: null };
     return { pad: ly.pad, vot: ly.vot, name: ly.n, tipo: ly.t };
   }
+  const COMP = DATA.X || {};
+  const esEmpate = (cat) => !!cat && cat.r.length > 1 && cat.r[0][1] === cat.r[1][1];
+  const compOf = (y, li, ck) => li >= 0 ? COMP[y + "|" + li + "|" + ck] || null : null;
+  const NOTA83 = "Lectura dudosa: en el acta manuscrita, el voto del PJ a gobernador en 1983 puede leerse 50.094 o 56.094. El Atlas usa 50.094; con esa cifra la suma supera en 1 voto a los emitidos.";
   function leaders(cat) {
     if (!cat || !cat.r.length) return null;
     const a = cat.r[0], b = cat.r[1] || null;
@@ -254,14 +257,17 @@ const DATA=jd('atlas-data');
     const arr = (APPEAR.get(pe) || []).slice().sort((a, b) => a.y - b.y || CODE_ORDER[a.code] - CODE_ORDER[b.code]);
     return arr.map((a) => {
       const cat = a.loc < 0 ? PROV[a.y][a.ck] : LOCS[a.loc].y[a.y].k[a.ck];
+      const found = compOf(a.y, a.loc, a.ck);
+      const comp = found && "IP".includes(a.code) ? found : null;
       const row = cat.r.find((r) => r[0] === a.p);
-      const v = row ? row[1] : null;
+      const v = comp ? comp.v : row ? row[1] : null;
       const party = PARTY[a.p];
       return {
         ...a,
         cat,
         v,
-        pct: v != null && cat.pos ? v / cat.pos * 100 : null,
+        comp,
+        pct: v != null && (comp || cat).pos ? v / (comp || cat).pos * 100 : null,
         party: party ? party[0] : "(agrupaci\xF3n no informada)",
         bloc: party ? party[1] : 2,
         place: a.loc < 0 ? "Provincia de La Pampa" : LOCS[a.loc].y[a.y].n,

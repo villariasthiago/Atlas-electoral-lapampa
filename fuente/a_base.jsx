@@ -80,7 +80,7 @@ const H=[],H_PE=new Map(),H_AN=[],H_PA=new Map();
   const ya=new Set();h.bo.forEach((r)=>{for(let k=0;k<31;k++)if(r[11]>>k&1)ya.add(2000+k)});h.el.forEach((e)=>{if(e.code!=='S')for(let k=1;k<5;k++)if(e.y+k<=CORTE_Y)ya.add(e.y+k)});h.ya=[...ya].sort((a,b)=>a-b);h.tot=ya.size;
   h.n=pe>=0?PEOPLE[pe][0]:an>=0?ANT.P[an][0]:PROWS[pa].n;
   h.pw=new Set([...h.el.map((e)=>CODEP[e.code]),...h.bo.map((b)=>FAMP[b[2]])]);if(pa>=0){const d=PROWS[pa].pd;h.pw.add(d)}
-  h.k=nk([h.n,an>=0?ANT.P[an][0]:'',pe>=0?(PEOPLE[pe][2]||[]).join(' ')+' '+(PEOPLE[pe][1]||''):''].join(' '));
+  h.k=nk([h.n,an>=0?ANT.P[an][0]:'',pe>=0?(PEOPLE[pe][2]||[]).join(' '):''].join(' '));
   H.push(h);if(pe>=0)H_PE.set(pe,h.id);if(an>=0)H_AN[an]=h.id;if(pa>=0)H_PA.set(pa,h.id)};
  ANT.P.forEach((p,i)=>{if(!p[3].length)return;const x=l.get(i),pa=r.has(i)?r.get(i):-1;mk(i,x?x[1]:-1,pa,x?x[2]:null)});
  APPEAR.forEach((_,pe)=>{if(!H_PE.has(pe)){const pr=PAT_BY_PE.get(pe);mk(-1,pe,pr&&!H_PA.has(pr.i)?pr.i:-1,null)}});
